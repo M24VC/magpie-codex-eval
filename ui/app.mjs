@@ -105,7 +105,11 @@ function savePreferences() {
 
 async function api(path, options = {}) {
   const headers = { 'x-codex-eval-token': token, ...(options.body ? { 'content-type': 'application/json' } : {}), ...(options.headers || {}) };
-  const response = await fetch(path, { ...options, headers });
+  // Magpie web serves a page's local service under a path prefix. Keep API
+  // calls relative so they stay inside that prefix instead of hitting the
+  // Magpie server's own root.
+  const url = path.startsWith('./') || path.startsWith('../') ? path : `./${path.replace(/^\/+/, '')}`;
+  const response = await fetch(url, { ...options, headers });
   let payload = null;
   try { payload = await response.json(); } catch { /* non-JSON error */ }
   if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
