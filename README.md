@@ -2,7 +2,7 @@
 
 這是一個 **Magpie Page 外掛**，在 Magpie 裡逐個帳號執行 **糖果題、指紋檢測、畫鵜鶘**。每個請求都會帶上 `X-Magpie-Account`，固定送到你選的那個帳號或 API Key；失敗時直接回報，不會自動換號或改用其他帳號。
 
-> 這份外掛是獨立的 Magpie 移植版，放在本機資料夾 `magpie-codex-eval/`，尚未發布到 GitHub 或 npm。
+> 原始碼：[M24VC/magpie-codex-eval](https://github.com/M24VC/magpie-codex-eval)（尚未發布到 npm）。
 
 ![糖果題逐帳號測試（模擬 Gateway 示範）](docs/preview-candy.png)
 
@@ -25,7 +25,13 @@
 - 支援 `page.service` 的 Magpie（建議使用包含 `/v1/magpie/accounts` 與 `X-Magpie-Account` 的近期版本；非 ASCII 帳號名稱需要 v0.1.2658+）。
 - Magpie 內建的 Bun 外掛宿主（Bun 1.4.2+），或本機有 Node.js 20+ 可用來跑獨立示範。
 
-在已安裝 Magpie 的電腦上，從本資料夾安裝：
+在已安裝 Magpie 的電腦上，可直接從 GitHub 安裝：
+
+```powershell
+magpie plugin add github:M24VC/magpie-codex-eval
+```
+
+也可以從本機資料夾安裝：
 
 ```powershell
 magpie plugin add "D:\原碼\AI降智測試桌面板\magpie-codex-eval"

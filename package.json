@@ -21,6 +21,11 @@
     "evaluation",
     "fingerprint"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/M24VC/magpie-codex-eval.git"
+  },
+  "homepage": "https://github.com/M24VC/magpie-codex-eval#readme",
   "magpie": {
     "name": "Codex 降智測試",
     "summary": {
