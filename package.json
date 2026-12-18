@@ -1,0 +1,53 @@
+{
+  "name": "magpie-codex-eval",
+  "version": "0.1.0",
+  "description": "Magpie page plugin for per-account Codex evaluations: candy benchmark, numeric fingerprinting, and pelican artwork.",
+  "type": "module",
+  "main": "./index.mjs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20",
+    "bun": ">=1.4.2"
+  },
+  "scripts": {
+    "start": "node dev.mjs",
+    "test": "node test/run.mjs"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "magpie-page",
+    "codex",
+    "evaluation",
+    "fingerprint"
+  ],
+  "magpie": {
+    "name": "Codex 降智測試",
+    "summary": {
+      "zh": "在 Magpie 內逐帳號測試：糖果題、指紋檢測與畫鵜鶘。請求固定使用所選帳號，不會自動換號；測試會消耗該帳號的供應商額度。",
+      "en": "Per-account Codex evaluations inside Magpie: candy benchmark, numeric fingerprinting, and pelican artwork. Requests stay pinned to the selected account and consume its provider quota."
+    },
+    "page": {
+      "title": "Codex Eval",
+      "titles": {
+        "en": "Codex Eval",
+        "zh": "Codex 降智测试",
+        "zh-TW": "Codex 降智測試"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "keepAlive": true,
+      "service": {
+        "port": 3492,
+        "option": "port"
+      }
+    },
+    "permissions": [],
+    "options": {
+      "port": 3492,
+      "requestMode": "responses",
+      "gatewayKeyName": ""
+    },
+    "icon": "page/icon.svg"
+  }
+}

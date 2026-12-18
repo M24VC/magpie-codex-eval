@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Codex Eval</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; height: 100%; }
+    body { display: grid; place-items: center; background: var(--magpie-bg, Canvas); color: var(--magpie-fg, CanvasText); font: 13px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei UI", sans-serif; }
+    .boot-card { max-width: 480px; text-align: center; padding: 30px 24px; }
+    .boot-card img { width: 70px; height: 70px; border-radius: 18px; margin-bottom: 16px; }
+    .boot-card h1 { font-size: 18px; margin: 0 0 10px; font-weight: 650; }
+    .boot-card p { color: var(--magpie-muted, GrayText); margin: 8px 0; }
+    .boot-card button { font: inherit; padding: 7px 20px; margin-top: 16px; border: 1px solid #3f63e8; border-radius: 8px; background: #3f63e8; color: white; cursor: pointer; }
+    .boot-note { font-size: 11px; }
+    .boot-card[hidden], [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="boot-card">
+    <img src="icon.svg" alt="" width="70" height="70">
+    <h1>Codex 降智測試</h1>
+    <p id="boot-message" role="status">正在連接 Magpie 外掛服務…</p>
+    <p id="boot-detail" class="boot-note"></p>
+    <button id="boot-retry" type="button" hidden>重新開啟</button>
+  </main>
+  <script src="_magpie/bridge.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>
