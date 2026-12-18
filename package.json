@@ -1,5 +1,5 @@
 {
-  "name": "magpie-codex-eval",
+  "name": "@m24vc/magpie-codex-eval",
   "version": "0.1.1",
   "description": "Magpie page plugin for per-account Codex evaluations: candy benchmark, numeric fingerprinting, and pelican artwork.",
   "type": "module",
@@ -26,6 +26,23 @@
     "url": "git+https://github.com/M24VC/magpie-codex-eval.git"
   },
   "homepage": "https://github.com/M24VC/magpie-codex-eval#readme",
+  "files": [
+    "index.mjs",
+    "lib",
+    "page",
+    "ui",
+    "data/fingerprint",
+    "docs",
+    "test",
+    "dev.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
   "magpie": {
     "name": "Codex 降智測試",
     "summary": {

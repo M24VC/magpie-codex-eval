@@ -2,7 +2,7 @@
 
 這是一個 **Magpie Page 外掛**，在 Magpie 裡逐個帳號執行 **糖果題、指紋檢測、畫鵜鶘**。每個請求都會帶上 `X-Magpie-Account`，固定送到你選的那個帳號或 API Key；失敗時直接回報，不會自動換號或改用其他帳號。
 
-> 原始碼：[M24VC/magpie-codex-eval](https://github.com/M24VC/magpie-codex-eval)（尚未發布到 npm）。
+> 原始碼：[M24VC/magpie-codex-eval](https://github.com/M24VC/magpie-codex-eval) · [Releases](https://github.com/M24VC/magpie-codex-eval/releases) · [GitHub Packages](https://github.com/users/M24VC/packages?repo_name=magpie-codex-eval)
 
 ![糖果題逐帳號測試（模擬 Gateway 示範）](docs/preview-candy.png)
 
@@ -25,7 +25,7 @@
 - 支援 `page.service` 的 Magpie（建議使用包含 `/v1/magpie/accounts` 與 `X-Magpie-Account` 的近期版本；非 ASCII 帳號名稱需要 v0.1.2658+）。
 - Magpie 內建的 Bun 外掛宿主（Bun 1.4.2+），或本機有 Node.js 20+ 可用來跑獨立示範。
 
-在已安裝 Magpie 的電腦上，可直接從 GitHub 安裝：
+在已安裝 Magpie 的電腦上，建議直接從 GitHub 安裝：
 
 ```powershell
 magpie plugin add github:M24VC/magpie-codex-eval
@@ -36,6 +36,17 @@ magpie plugin add github:M24VC/magpie-codex-eval
 ```powershell
 magpie plugin add "D:\原碼\AI降智測試桌面板\magpie-codex-eval"
 ```
+
+### GitHub Packages
+
+版本 `0.1.1` 也會發佈到 GitHub Packages：`@m24vc/magpie-codex-eval`。GitHub Packages 需要 npm 驗證（token 至少要有 `read:packages`），所以一般使用者仍建議用上面的 GitHub repo 安裝。若已設定好 GitHub Packages registry 與 token，可使用：
+
+```powershell
+magpie plugin registry https://npm.pkg.github.com
+magpie plugin add @m24vc/magpie-codex-eval
+```
+
+也可直接從 [Releases](https://github.com/M24VC/magpie-codex-eval/releases) 下載 `v0.1.1` 原始碼壓縮檔。
 
 如果 Magpie 的 CLI 不在 PATH，請在 Magpie 的設定或安裝資料夾找到 `magpie` 執行檔後再執行。安裝後開啟 Magpie → **Plugins → Codex Eval**（或「Codex 降智測試」）。
 
