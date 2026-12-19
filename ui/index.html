@@ -50,6 +50,12 @@
             <button type="button" class="tab" data-test="fingerprint" aria-pressed="false" data-i18n="fingerprint">指紋檢測</button>
             <button type="button" class="tab" data-test="pelican" aria-pressed="false" data-i18n="pelican">畫鵜鶘</button>
           </div>
+          <div id="fingerprint-bank" class="bank-strip" hidden>
+            <span class="bank-dot" aria-hidden="true"></span>
+            <span id="bank-text" class="bank-text"></span>
+            <button id="bank-update" class="btn ghost small" type="button" data-i18n="updateBank">更新參考庫</button>
+            <span id="bank-note" class="bank-note" role="status"></span>
+          </div>
           <div class="options">
             <label id="runs-field">
               <span data-i18n="runs">測試次數</span>

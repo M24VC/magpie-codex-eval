@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { analyze, parseNumbers, prepare } from '../lib/fingerprint.mjs';
+import { analyze, fingerprintInfo, parseNumbers, prepare } from '../lib/fingerprint.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/analyze.json', import.meta.url), 'utf8'));
 
@@ -12,6 +12,14 @@ test('number parsing and reply preparation match the Go core', () => {
   const prepared = prepare('1, 2, 3', 2);
   assert.equal(prepared.text, '1, 2');
   assert.equal(prepared.count, 2);
+});
+
+test('embedded fingerprint bank exposes its data build', () => {
+  const info = fingerprintInfo();
+  assert.equal(info.built_at, '2026-12-18T17:45:14.810Z');
+  assert.equal(info.model_count, 84);
+  assert.equal(info.revision, 'sha256:fcb574e118f6ed1a5d60594284125d9fa9c69ff1dc286b7b94fd7bf162646fd2');
+  assert.match(info.source, /^(bundled|cache)$/);
 });
 
 test('fingerprint attribution matches the Go fixture within floating point tolerance', () => {

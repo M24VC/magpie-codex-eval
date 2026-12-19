@@ -92,6 +92,7 @@ test('page service lists accounts and runs all three pinned evaluations', async 
     assert.deepEqual(catalog.accounts[0].models, ['codex/gpt-6.1-sol', 'codex/pelican-model', 'codex/fp-model']);
     assert.equal(catalog.accounts[1].on, false);
     assert.equal(catalog.models[0].name, 'GPT 6.1');
+    assert.equal(catalog.fingerprint.model_count, 84);
 
     const badRun = await fetch(`${base}/api/run`, {
       method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
@@ -157,6 +158,36 @@ test('page service lists accounts and runs all three pinned evaluations', async 
   } finally {
     await plugin.close();
     await new Promise((resolve) => magpie.server.close(resolve));
+  }
+});
+
+test('fingerprint bank endpoints report and refresh metadata', async () => {
+  let info = { built_at: '2026-12-18T17:45:14.810Z', revision: 'sha256:old', model_count: 84, source: 'bundled', checking: false };
+  const plugin = await startServer({
+    port: 0,
+    fingerprintOptions: {
+      info: () => info,
+      refresh: async () => {
+        info = { ...info, built_at: '2026-12-19T00:00:00.000Z', revision: 'sha256:new', source: 'online' };
+        return { updated: true };
+      },
+    },
+  });
+  const base = plugin.url.replace(/\/$/, '');
+  try {
+    const html = await (await fetch(`${base}/`)).text();
+    const token = html.match(/name="codex-eval-token" content="([a-f0-9]+)"/)?.[1];
+    const headers = { 'x-codex-eval-token': token };
+    const before = await (await fetch(`${base}/api/fingerprint`, { headers })).json();
+    assert.equal(before.revision, 'sha256:old');
+    const response = await fetch(`${base}/api/fingerprint/refresh`, { method: 'POST', headers });
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.updated, true);
+    assert.equal(result.fingerprint.revision, 'sha256:new');
+    assert.equal((await fetch(`${base}/api/fingerprint`)).status, 403);
+  } finally {
+    await plugin.close();
   }
 });
 

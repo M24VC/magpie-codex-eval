@@ -90,6 +90,13 @@ select:hover:not(:disabled) { border-color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
 .btn.ghost { background: transparent; }
 .btn:disabled { opacity: 0.48; }
+.btn.small { padding: 5px 9px; border-radius: 7px; font-size: 12px; white-space: nowrap; }
+.bank-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); color: var(--muted); font-size: 12px; }
+.bank-strip[hidden] { display: none; }
+.bank-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-bg); }
+.bank-text { flex: 1; min-width: 130px; overflow-wrap: anywhere; white-space: pre-line; line-height: 1.45; }
+.bank-note { flex-basis: 100%; font-size: 11px; color: var(--good); }
+.bank-note.error { color: var(--bad); }
 
 .content { min-width: 0; }
 .notice { margin-bottom: 14px; padding: 11px 14px; border: 1px solid var(--bad); border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }

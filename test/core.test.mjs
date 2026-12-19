@@ -91,6 +91,7 @@ test('fingerprint runs three pinned samples and attributes with the ported detec
   assert.equal(result.samples.every((sample) => sample.valid), true);
   assert.equal(result.attribution.used_outputs, 3);
   assert.equal(result.attribution.results.length, 84);
+  assert.equal(result.bank.model_count, 84);
   assert.ok(result.verdict.code === 'match' || result.verdict.code === 'differs');
   assert.equal(result.usage.inputTokens, 30);
 });
@@ -98,6 +99,8 @@ test('fingerprint runs three pinned samples and attributes with the ported detec
 test('fingerprint verdict aliases and partial decisions', () => {
   assert.deepEqual(fingerprintVerdict('gpt-6.1-sol', { prediction: 'gpt-6-astra' }), { code: 'match', match: true });
   assert.deepEqual(fingerprintVerdict('deepseek-flash', { prediction: 'deepseek-v4.1-flash-1017' }), { code: 'match', match: true });
+  assert.deepEqual(fingerprintVerdict('deepseek-flash', { prediction: 'deepseek-v4.1-flash-1214' }), { code: 'match', match: true });
+  assert.deepEqual(fingerprintVerdict('deepseek-v4.1-flash-1017', { prediction: 'deepseek-v4.1-flash-1214' }), { code: 'differs', match: false });
   assert.deepEqual(fingerprintVerdict('gpt-6.2-sol', { prediction: 'gpt-6-astra' }), { code: 'differs', match: false });
   assert.deepEqual(fingerprintVerdict('gpt-6.2-sol', { prediction: 'gpt-6-astra', decision: 'partial' }), { code: 'partial', match: false });
   assert.deepEqual(fingerprintVerdict('gpt-6.2-sol', { decision: 'not_model' }), { code: 'not_model', match: false });

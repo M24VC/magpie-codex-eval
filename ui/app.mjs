@@ -23,6 +23,8 @@ const MESSAGES = {
     fpMatch: 'Matches test model', fpDiffers: 'Differs from test model', fpPartial: 'Partial sample', fpNotModel: 'Not model-like', fpNoSamples: 'No valid number sequences',
     fpClosest: 'Closest model: {model}', fpFamily: 'Family: {family}', fpUsed: 'Valid samples: {used} / {total}', fpSample: 'Challenge {n}',
     fpParsed: '{count} valid numbers', fpAttempts: '{n} attempts', fpRoute: 'Actual route: {provider} / {model}', fpError: 'Error: {error}', fpSampleRaw: 'Raw numbers',
+    fingerprintBank: 'Fingerprint bank', bankModels: '{count} models', updateBank: 'Update bank', checkingBank: 'Checking…',
+    bankUpdated: 'Fingerprint bank updated', bankLatest: 'Fingerprint bank is up to date',
     pelicanGenerated: 'Artwork generated', pelicanFailed: 'No artwork returned', pelicanPreviewError: 'No preview available', pelicanVariant: 'Version: {variant}',
     testFailed: 'Test failed', route: 'Actual route: {provider} / {model}', usage: 'Tokens in {input} / out {output} / reasoning {reasoning}', duration: '{seconds}s · {attempts} requests',
   },
@@ -45,6 +47,8 @@ const MESSAGES = {
     fpMatch: '與測試模型一致', fpDiffers: '與測試模型不一致', fpPartial: '部分樣本', fpNotModel: '不像語言模型回答', fpNoSamples: '未取得有效的數字序列',
     fpClosest: '最接近模型：{model}', fpFamily: '模型家族：{family}', fpUsed: '有效題數：{used} / {total}', fpSample: '第 {n} 題',
     fpParsed: '{count} 個有效數字', fpAttempts: '嘗試 {n} 次', fpRoute: '實際路由：{provider} / {model}', fpError: '錯誤：{error}', fpSampleRaw: '原始數字',
+    fingerprintBank: '指紋參考庫', bankModels: '{count} 個模型', updateBank: '更新參考庫', checkingBank: '正在檢查…',
+    bankUpdated: '指紋參考庫已更新', bankLatest: '指紋參考庫已是最新版',
     pelicanGenerated: '圖片已生成', pelicanFailed: '未取得圖片', pelicanPreviewError: '沒有可顯示的預覽', pelicanVariant: '版本：{variant}',
     testFailed: '測試失敗', route: '實際路由：{provider} / {model}', usage: 'Token 輸入 {input} / 輸出 {output} / 推理 {reasoning}', duration: '{seconds} 秒 · {attempts} 次請求',
   },
@@ -67,6 +71,8 @@ const MESSAGES = {
     fpMatch: '与测试模型一致', fpDiffers: '与测试模型不一致', fpPartial: '部分样本', fpNotModel: '不像语言模型回答', fpNoSamples: '未取得有效的数字序列',
     fpClosest: '最接近模型：{model}', fpFamily: '模型家族：{family}', fpUsed: '有效题数：{used} / {total}', fpSample: '第 {n} 题',
     fpParsed: '{count} 个有效数字', fpAttempts: '尝试 {n} 次', fpRoute: '实际路由：{provider} / {model}', fpError: '错误：{error}', fpSampleRaw: '原始数字',
+    fingerprintBank: '指纹参考库', bankModels: '{count} 个模型', updateBank: '更新参考库', checkingBank: '正在检查…',
+    bankUpdated: '指纹参考库已更新', bankLatest: '指纹参考库已是最新版',
     pelicanGenerated: '图片已生成', pelicanFailed: '未取得图片', pelicanPreviewError: '没有可显示的预览', pelicanVariant: '版本：{variant}',
     testFailed: '测试失败', route: '实际路由：{provider} / {model}', usage: 'Token 输入 {input} / 输出 {output} / 推理 {reasoning}', duration: '{seconds} 秒 · {attempts} 次请求',
   },
@@ -75,6 +81,7 @@ const MESSAGES = {
 const state = {
   language: 'zh-Hant', test: 'candy', accounts: [], models: [], job: null, busy: false, polling: 0,
   statusKey: 'ready', statusTone: '', statusProgress: '', previewUrl: null,
+  fingerprint: null, fingerprintBusy: false, fingerprintNotice: '', fingerprintNoticeTone: '', fingerprintPoll: null,
 };
 
 function t(key, vars = {}) {
@@ -128,6 +135,72 @@ function renderStatus() {
   $('status').dataset.tone = state.statusTone;
 }
 
+function formatBankDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value || '—';
+  return date.toISOString().slice(0, 10);
+}
+
+function scheduleFingerprintPoll() {
+  if (state.fingerprintPoll) return;
+  state.fingerprintPoll = setInterval(async () => {
+    try {
+      state.fingerprint = await api('/api/fingerprint');
+      renderFingerprintBank();
+      if (!state.fingerprint.checking && !state.fingerprintBusy) {
+        clearInterval(state.fingerprintPoll);
+        state.fingerprintPoll = null;
+      }
+    } catch {
+      clearInterval(state.fingerprintPoll);
+      state.fingerprintPoll = null;
+    }
+  }, 2000);
+}
+
+function renderFingerprintBank() {
+  const strip = $('fingerprint-bank');
+  if (!strip) return;
+  strip.hidden = state.test !== 'fingerprint';
+  const info = state.fingerprint;
+  $('bank-text').textContent = info
+    ? `${t('fingerprintBank')}\n${formatBankDate(info.built_at)} · ${t('bankModels', { count: info.model_count })}`
+    : t('fingerprintBank');
+  const checking = state.fingerprintBusy || Boolean(info?.checking);
+  $('bank-update').textContent = t(checking ? 'checkingBank' : 'updateBank');
+  $('bank-update').disabled = state.busy || checking;
+  $('bank-note').textContent = state.fingerprintNotice ? t(state.fingerprintNotice) : '';
+  $('bank-note').className = `bank-note${state.fingerprintNoticeTone === 'error' ? ' error' : ''}`;
+  if (checking) scheduleFingerprintPoll();
+}
+
+async function loadFingerprintInfo() {
+  try {
+    state.fingerprint = await api('/api/fingerprint');
+  } catch { /* The catalog request reports connectivity errors already. */ }
+  renderFingerprintBank();
+}
+
+async function updateFingerprintBank() {
+  if (state.fingerprintBusy || state.busy) return;
+  state.fingerprintBusy = true;
+  state.fingerprintNotice = '';
+  state.fingerprintNoticeTone = '';
+  renderFingerprintBank();
+  try {
+    const result = await api('/api/fingerprint/refresh', { method: 'POST' });
+    state.fingerprint = result.fingerprint;
+    state.fingerprintNotice = result.updated ? 'bankUpdated' : 'bankLatest';
+    state.fingerprintNoticeTone = 'ok';
+  } catch (error) {
+    state.fingerprintNotice = error.message;
+    state.fingerprintNoticeTone = 'error';
+  } finally {
+    state.fingerprintBusy = false;
+    renderFingerprintBank();
+  }
+}
+
 function showNotice(text = '') {
   $('notice').hidden = !text;
   $('notice').textContent = text;
@@ -164,6 +237,7 @@ function syncControls() {
   $('variant').disabled = busy;
   $('effort').disabled = busy;
   $('requestMode').disabled = busy;
+  $('bank-update').disabled = busy || state.fingerprintBusy || Boolean(state.fingerprint?.checking);
   for (const tab of document.querySelectorAll('.tab')) tab.disabled = busy;
 }
 
@@ -261,6 +335,7 @@ function updateTestOptions() {
   $('runs-field').hidden = state.test !== 'candy';
   $('variant-field').hidden = state.test !== 'pelican';
   $('effort-field').hidden = state.test === 'fingerprint';
+  renderFingerprintBank();
 }
 
 function renderBlank() {
@@ -530,7 +605,9 @@ async function loadCatalog() {
     const catalog = await api('/api/catalog');
     state.accounts = catalog.accounts || [];
     state.models = catalog.models || [];
+    if (catalog.fingerprint) state.fingerprint = catalog.fingerprint;
     renderAccounts();
+    renderFingerprintBank();
     renderBlank();
     setStatus('ready');
     savePreferences();
@@ -612,6 +689,7 @@ function applyLanguage() {
   }
   renderAccounts();
   syncControls();
+  renderFingerprintBank();
 }
 
 function init() {
@@ -635,12 +713,14 @@ function init() {
   $('account').onchange = () => { renderModels(); savePreferences(); if (!state.busy) renderBlank(); };
   $('model').onchange = savePreferences;
   $('refresh').onclick = loadCatalog;
+  $('bank-update').onclick = updateFingerprintBank;
   $('start').onclick = startTest;
   $('cancel').onclick = cancelTest;
   for (const tab of document.querySelectorAll('.tab')) tab.onclick = () => chooseTest(tab.dataset.test);
   for (const id of ['runs', 'variant', 'effort', 'requestMode']) $(id).onchange = savePreferences;
   applyLanguage();
   void loadCatalog();
+  void loadFingerprintInfo();
 }
 
 init();

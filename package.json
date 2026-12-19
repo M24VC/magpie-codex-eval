@@ -1,6 +1,6 @@
 {
   "name": "@m24vc/magpie-codex-eval",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Magpie page plugin for per-account Codex evaluations: candy benchmark, numeric fingerprinting, and pelican artwork.",
   "type": "module",
   "main": "./index.mjs",

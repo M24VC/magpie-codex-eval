@@ -1,5 +1,6 @@
 import { startServer } from './lib/server.mjs';
 import { defaultConfigDir } from './lib/gateway.mjs';
+import { refreshFingerprintData } from './lib/fingerprint.mjs';
 
 let running;
 let runningPort;
@@ -16,6 +17,7 @@ export default {
       gatewayKeyName: options?.gatewayKeyName,
     };
     running = await startServer({ port, gatewayOptions });
+    refreshFingerprintData().catch(() => {});
     runningPort = port;
     return {};
   },
